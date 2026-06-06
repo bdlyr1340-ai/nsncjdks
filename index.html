@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مولد الحسابات</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        :root {
+            --app-bg: #121212;
+            --surface: #1e1e1e;
+            --surface-variant: #2c2c2c;
+            --primary: #bb86fc;
+            --primary-variant: #3700b3;
+            --secondary: #03dac6;
+            --text-main: #ffffff;
+            --text-secondary: #aaaaaa;
+            --divider: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* إزالة مربع النقر في الموبايل */
+        }
+
+        body {
+            background-color: #000; /* خلفية سوداء للمتصفح */
+            display: flex;
+            justify-content: center;
+            font-family: 'Cairo', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* حاوية التطبيق (شكل الهاتف) */
+        .app-container {
+            background-color: var(--app-bg);
+            width: 100%;
+            max-width: 420px; /* عرض مقارب للهواتف */
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        /* الشريط العلوي (App Bar) */
+        .app-header {
+            background-color: var(--surface);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .app-header .material-icons-round {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .app-header h1 {
+            color: var(--text-main);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* المحتوى (القائمة) */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 90px; /* مساحة للزر السفلي */
+        }
+
+        /* بطاقات البيانات */
+        .card {
+            background-color: var(--surface);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: slideUp 0.4s forwards ease-out;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 80%;
+        }
+
+        .card-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .card-value {
+            font-size: 16px;
+            color: var(--text-main);
+            font-family: 'Roboto', sans-serif;
+            font-weight: 500;
+            direction: ltr;
+            text-align: left;
+            word-break: break-all;
+        }
+
+        /* زر النسخ الأيقوني */
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .icon-btn:hover, .icon-btn:active {
+            background-color: var(--divider);
+            color: var(--primary);
+        }
+
+        /* الشريط السفلي والزر العائم */
+        .bottom-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(transparent, var(--app-bg) 30%);
+            display: flex;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 28px;
+            padding: 16px 24px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(187, 134, 252, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        /* إشعار التوست (Toast) */
+        .toast {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: var(--surface-variant);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            z-index: 20;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* حركات الأنيميشن */
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header class="app-header">
+            <span class="material-icons-round">manage_accounts</span>
+            <h1>بيانات الحساب</h1>
+        </header>
+
+        <main class="app-content" id="data-container">
+            </main>
+
+        <div class="bottom-bar">
+            <button class="btn-primary" onclick="generateAndSaveData()">
+                <span class="material-icons-round">autorenew</span>
+                إنشاء معلومات جديدة
+            </button>
+        </div>
+
+        <div id="toast" class="toast">تم النسخ إلى الحافظة</div>
+    </div>
+
+    <script>
+        const firstNames = ["James", "John", "Robert", "Michael", "William", "David", "Richard", "Charles", "Joseph", "Thomas", "Emma", "Olivia", "Ava", "Isabella", "Sophia", "Mia", "Charlotte", "Amelia", "Harper", "Evelyn"];
+        const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson"];
+        const countries = ["United States", "United Kingdom", "Canada", "Australia", "New Zealand"];
+        const domains = ["@gmail.com", "@outlook.com", "@yahoo.com"];
+
+        function getRandomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        
+        function getRandomString(length) {
+            const chars = 'abcdefghijklmnopqrstuvwxyz';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function generatePassword() {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lower = 'abcdefghijklmnopqrstuvwxyz';
+            const numbers = '0123456789';
+            const symbols = '!@#$%^&*';
+            
+            let pass = '';
+            pass += upper.charAt(Math.floor(Math.random() * upper.length));
+            pass += lower.charAt(Math.floor(Math.random() * lower.length));
+            pass += numbers.charAt(Math.floor(Math.random() * numbers.length));
+            pass += symbols.charAt(Math.floor(Math.random() * symbols.length));
+            
+            const all = upper + lower + numbers + symbols;
+            for(let i=0; i<8; i++) { pass += all.charAt(Math.floor(Math.random() * all.length)); }
+            
+            return pass.split('').sort(() => 0.5 - Math.random()).join('');
+        }
+
+        function generateData() {
+            const fName = getRandomItem(firstNames);
+            const lName = getRandomItem(lastNames);
+            const birthYear = getRandomInt(1985, 2003);
+            const birthMonth = getRandomInt(1, 12);
+            const birthDay = getRandomInt(1, 28);
+            const country = getRandomItem(countries);
+            
+            const emailNumbers = getRandomInt(1000000, 9999999);
+            const emailLetters = getRandomString(4);
+            const domain = getRandomItem(domains);
+            const email = `${emailNumbers}${emailLetters}${domain}`;
+            
+            const recoveryEmail = `${fName.toLowerCase()}${lName.toLowerCase()}${birthYear}@protonmail.com`;
+
+            return [
+                { label: "الاسم الأول (First Name)", value: fName },
+                { label: "اسم العائلة (Last Name)", value: lName },
+                { label: "المواليد (DOB)", value: `${birthDay}/${birthMonth}/${birthYear}` },
+                { label: "البلد (Country)", value: country },
+                { label: "البريد الإلكتروني (Email)", value: email },
+                { label: "كلمة المرور (Password)", value: generatePassword() },
+                { label: "بريد الاسترداد (Recovery)", value: recoveryEmail }
+            ];
+        }
+
+        function generateAndSaveData() {
+            const data = generateData();
+            localStorage.setItem('proAppAccountData', JSON.stringify(data));
+            renderData(data);
+        }
+
+        function renderData(data) {
+            const container = document.getElementById('data-container');
+            container.innerHTML = ''; 
+
+            data.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                // تأخير الأنيميشن لكل بطاقة لتبدو احترافية
+                div.style.animationDelay = `${index * 0.05}s`; 
+                div.innerHTML = `
+                    <div class="card-info">
+                        <span class="card-label">${item.label}</span>
+                        <span class="card-value">${item.value}</span>
+                    </div>
+                    <button class="icon-btn" onclick="copyText('${item.value}')">
+                        <span class="material-icons-round">content_copy</span>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            
+            // التمرير للأعلى عند التوليد
+            container.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        let toastTimeout;
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            clearTimeout(toastTimeout);
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // التهيئة عند فتح الصفحة
+        window.onload = function() {
+            const savedData = localStorage.getItem('proAppAccountData');
+            if (savedData) {
+                renderData(JSON.parse(savedData));
+            } else {
+                generateAndSaveData();
+            }
+        };
+    </script>
+</body>
+</html>
